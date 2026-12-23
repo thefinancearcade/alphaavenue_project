@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mutual Fund Screener · Alpha Avenue</title>
+<meta name="claude:search" content="The mutual fund screener of Alpha Avenue, an open-source personal finance project: a category snapshot of median returns and a searchable, sortable screener of over two thousand Indian mutual funds. Visitors filter by asset class, category, fund size and expense ratio, then open any fund to see its returns history, portfolio and risk numbers. It looks like a clean blue-and-white fund screener or data table, similar to a fund research portal.">
+<meta name="description" content="Mutual fund screener and category snapshot: returns, costs, portfolio and risk for 2,000+ funds. Educational only, not investment advice.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: exact, calm fund-research desk.
+   IDEA: a fund factsheet library: a category league table up top, then the full screener, each fund opening into its factsheet.
+   PICTURE: the category snapshot bars, then the screener table itself.
+   COLOUR+TYPE: royal blue + sky blue on white; red only for negative returns. Outfit headings, Hanken Grotesk text.
+   LAYOUT: header, title + key stats, category snapshot, screener, fund factsheet panel, disclaimer footer. */
+:root{--blue:#0631a8;--sky:#4da2f8;--bg:#fff;--ink:#0f1e3d;--muted:#53627d;--line:#e1e9f6;--soft:#f3f7ff;--neg:#c0362c;--pos:#0b7a4b}
+:root,:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+a{color:var(--blue)}.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}.band{padding:clamp(28px,4vw,56px) 0}
+button,select,input{font:inherit}:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.neg{color:var(--neg)}.na{color:#9aa6bb}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.mast{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px}
+.name{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:700 20px Outfit,sans-serif;letter-spacing:-.01em}
+.name .tag{font:500 12px "Hanken Grotesk",sans-serif;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.top nav{display:flex;gap:20px}.top nav a{font-size:15px;font-weight:600;text-decoration:none;padding:10px 0}
+@media(max-width:480px){.name .tag{display:none}.top nav{gap:14px}.top nav a{font-size:14px}}
+</style>
+<header class="mast"><div class="wrap top">
+  <a class="name" href="../index.html">Alpha Avenue <span class="tag">open source</span></a>
+</div></header>
+
+<style>
+.crumb{font-size:14px;color:var(--muted);margin:0 0 12px}.crumb a{color:var(--muted);text-decoration:none}
+.title h1{font-size:clamp(34px,4.6vw,54px);letter-spacing:-.02em}
+.title p.lede{color:var(--muted);font-size:18px;margin:14px 0 26px;max-width:60ch}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.stat b{display:block;font:600 clamp(22px,2.6vw,30px)/1.1 Outfit,sans-serif;color:var(--blue)}.stat span{font-size:14px;color:var(--muted)}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band"><div class="wrap title">
+  <p class="crumb"><a href="../index.html#products">Products</a> / Mutual Funds</p>
+  <h1>Mutual Funds</h1>
+  <p class="lede">See how every category has performed, then screen the full list of funds by returns, size, cost and risk. Open any fund for its complete factsheet.</p>
+  <div class="stats" id="stats"><div class="stat"><b>…</b><span>Loading fund data</span></div></div>
+</div></section>
+
+<style>
+.sec-h{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.sec-h h2{font-size:clamp(24px,2.8vw,34px)}.sec-h p{margin:6px 0 0;color:var(--muted);font-size:15px}
+.seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px;flex-wrap:wrap}
+.seg button{border:0;background:none;border-radius:999px;padding:0 14px;min-height:36px;color:var(--muted);font-weight:600;font-size:14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.ctrls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.cat-rows{display:grid;gap:2px}
+.crow{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 72px 80px;gap:14px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer;border:0;background:none;text-align:left;width:100%;color:var(--ink)}
+.crow:hover{background:var(--soft)}
+.crow .nm{font-weight:600;font-size:15px}.crow .ct{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap}
+.track{position:relative;height:14px}.track i{position:absolute;top:0;height:100%;border-radius:4px;background:var(--blue)}.track i.neg{background:var(--neg)}
+.track::before{content:"";position:absolute;top:-3px;bottom:-3px;width:1px;background:#b9c6dc;left:var(--z)}
+@media(max-width:640px){.crow{grid-template-columns:minmax(0,1fr) 64px;row-gap:4px}.crow .track{grid-column:1/-1;grid-row:2}.crow .ct{display:none}}
+</style>
+<section class="band" id="snapshot" style="background:var(--soft)"><div class="wrap">
+  <div class="sec-h"><div><h2>Category snapshot</h2><p>Median return of the funds in each category. Click a category to see its funds in the screener.</p></div>
+    <div class="seg" id="per" role="group" aria-label="Return period"><button aria-pressed="true" data-k="r1y">1 year</button><button aria-pressed="false" data-k="r3y">3 years</button><button aria-pressed="false" data-k="r5y">5 years</button></div></div>
+  <div class="ctrls"><div class="seg" id="grp" role="group" aria-label="Asset class"></div></div>
+  <div style="background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px"><div class="cat-rows" id="cats"></div></div>
+</div></section>
+
+<style>
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr)) auto;gap:10px;margin-bottom:14px}
+.filters input,.filters select{min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:16px;width:100%}
+.btn2{min-height:46px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--blue);font-weight:600;cursor:pointer}
+.count{font-size:14px;color:var(--muted);margin:0 0 8px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:16px}
+table{border-collapse:collapse;width:100%;min-width:860px;font-size:15px}
+th,td{padding:12px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+thead th{background:var(--soft);font-size:13px;color:var(--muted);font-weight:600;white-space:nowrap}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:4px;align-items:center}th button:focus-visible{outline:2px solid var(--sky)}
+th[aria-sort] button{color:var(--blue)}
+tbody tr{cursor:pointer}tbody tr:hover td{background:#f8fbff}
+td.fund{min-width:260px}td.fund b{display:block;font-weight:600;color:var(--ink)}td.fund span{font-size:13px;color:var(--muted)}
+td:first-child,th:first-child{position:sticky;left:0;background:#fff;z-index:1}thead th:first-child{background:var(--soft)}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.pager div{display:flex;gap:8px}
+@media(max-width:960px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters input{grid-column:1/-1}}
+.adv{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.adv h3{font-size:16px;margin:0 0 10px}
+.advrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px}
+.advrow select,.advrow input{min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:16px;width:100%}
+.advrow input[hidden]{display:none}
+.btn2.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.hint{font-size:13px;color:var(--muted);margin:8px 0 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips:not(:empty){margin-top:12px}
+.chips span{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--sky);color:var(--blue);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px;font-weight:600}
+.chips button{border:0;background:var(--soft);color:var(--blue);border-radius:999px;width:26px;height:26px;cursor:pointer;font-size:15px;line-height:1}
+@media(max-width:760px){.advrow{grid-template-columns:repeat(2,minmax(0,1fr))}.advrow select:first-child{grid-column:1/-1}}
+</style>
+<section class="band" id="screener"><div class="wrap">
+  <div class="sec-h"><div><h2>Fund screener</h2><p>Returns over 1 year are annualised. Click a column to sort, or a fund to open its factsheet.</p></div></div>
+  <div class="filters">
+    <input id="q" type="search" placeholder="Search fund, AMC or fund manager" aria-label="Search funds">
+    <select id="fg" aria-label="Asset class"></select>
+    <select id="fc" aria-label="Category"></select>
+    <select id="fa" aria-label="Minimum fund size"><option value="0">Any size</option><option value="100">Above ₹100 cr</option><option value="500">Above ₹500 cr</option><option value="1000">Above ₹1,000 cr</option><option value="5000">Above ₹5,000 cr</option></select>
+    <select id="fe" aria-label="Maximum expense ratio"><option value="99">Any expense</option><option value="0.5">Up to 0.5%</option><option value="1">Up to 1%</option><option value="1.5">Up to 1.5%</option><option value="2">Up to 2%</option></select>
+    <button class="btn2" id="reset" type="button">Reset</button>
+  </div>
+  <div class="adv">
+    <h3>Filter by any metric</h3>
+    <div class="advrow">
+      <select id="am" aria-label="Metric"></select>
+      <select id="ao" aria-label="Condition"><option value="ge">At least</option><option value="le">At most</option><option value="bt">Between</option></select>
+      <input id="av1" type="number" step="any" inputmode="decimal" placeholder="Value" aria-label="Value">
+      <input id="av2" type="number" step="any" inputmode="decimal" placeholder="And" aria-label="Upper value" hidden>
+      <button class="btn2 primary" id="aadd" type="button">Add filter</button>
+    </div>
+    <p class="hint" id="ahint"></p>
+    <div class="chips" id="chips"></div>
+  </div>
+  <p class="count" id="count">Loading…</p>
+  <div class="tbl"><table><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table></div>
+  <div class="pager"><span class="count" id="pinfo"></span><div><button class="btn2" id="prev" type="button">← Previous</button><button class="btn2" id="next" type="button">Next →</button></div></div>
+</div></section>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(15,30,61,.45);z-index:20;display:none;justify-content:flex-end}
+.ov.on{display:flex}
+.panel{background:#fff;width:min(760px,100%);height:100%;overflow-y:auto;padding:clamp(18px,3vw,34px);box-shadow:-20px 0 60px rgba(6,49,168,.2)}
+.ph{display:flex;justify-content:space-between;gap:14px;align-items:start}
+.ph h2{font-size:clamp(22px,2.6vw,30px)}.ph .x{border:1px solid var(--line);background:#fff;border-radius:12px;min-width:44px;min-height:44px;font-size:20px;cursor:pointer;color:var(--ink)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 18px}.tags span{font-size:13px;background:var(--soft);color:var(--blue);border-radius:999px;padding:3px 10px;font-weight:600}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.kv div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.kv b{display:block;font:600 19px Outfit,sans-serif}.kv span{font-size:13px;color:var(--muted)}
+.panel h3{font-size:18px;margin:24px 0 10px;color:var(--blue)}
+.facts{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 14px;font-size:15px}.facts dt{color:var(--muted)}.facts dd{margin:0}
+.rt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.rt div{background:#fff;padding:10px 12px}.rt div>span{display:block;font-size:12px;color:var(--muted)}.rt b{font:600 17px Outfit,sans-serif}
+.bars{display:grid;gap:4px;font-size:14px}
+.hs{display:grid;gap:6px}.hs div{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:14px}
+.hs .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hs .track{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}.hs i{display:block;height:100%;background:var(--blue);border-radius:5px}.hs .n{text-align:right}
+.tw{overflow-x:auto}.ht{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font-size:14px}.ht th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line)}.ht td{padding:7px 8px;border-bottom:1px solid var(--line);white-space:normal;overflow-wrap:anywhere;vertical-align:top}.ht th{white-space:normal}.ht th:first-child{width:48%}.ht th.n{width:76px}.hs .oth i{background:#b9c6dc}.ht tbody tr{cursor:default}.ht tbody tr:hover td{background:none}.ht th.n,.ht td.n{text-align:right}
+@media(max-width:600px){.hs div{grid-template-columns:110px minmax(0,1fr) 50px}.ht td:nth-child(2),.ht th:nth-child(2){display:none}}
+.bar{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:10px;align-items:center}
+.bar .l{color:var(--muted)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.split{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0}
+.split i:nth-child(1){background:var(--blue)}.split i:nth-child(2){background:var(--sky)}.split i:nth-child(3){background:#a9cdf8}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.note{font-size:13px;color:var(--muted);margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:600px){.kv,.rt{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{grid-template-columns:minmax(0,1fr)}.facts dt{margin-top:6px}}
+</style>
+<div class="ov" id="ov" aria-hidden="true"><div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="pt"></div></div>
+
+<style>
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+footer .wrap{display:grid;gap:10px;padding-top:28px;padding-bottom:40px}footer strong{color:var(--ink)}
+</style>
+<footer><div class="wrap">
+  <!-- DATA SOURCE LINE: edit if the source changes -->
+  <p id="src">Regular plans, growth option. Data as of <span id="asof">—</span>.</p>
+  <p><strong>Disclaimer.</strong> This page is for information and education only. It is not investment advice or a recommendation to buy, sell or hold any mutual fund. Past performance does not guarantee future returns. Mutual fund investments are subject to market risks; read all scheme-related documents carefully. This open-source project is not registered with SEBI as an investment adviser or research analyst, and is not a mutual fund distributor.</p>
+  <p>© <span id="yr"></span> Alpha Avenue · Released under the MIT License.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr=(v,d=0)=>v==null?'<span class="na">—</span>':Number(v).toLocaleString("en-IN",{maximumFractionDigits:d,minimumFractionDigits:d});
+const pct=v=>v==null?'<span class="na">—</span>':`<span class="${v<0?"neg":""}">${v.toFixed(2)}%</span>`;
+const num=(v,d=2)=>v==null?'<span class="na">—</span>':Number(v).toFixed(d);
+const med=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const slug=s=>"f-"+String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,80);
+$("yr").textContent=new Date().getFullYear();
+
+let D=null,F=[],per="r1y",grp="Equity",sortK="aum",sortD=-1,page=0;const PS=25;
+const GROUPS=["Equity","Debt","Hybrid","Metal","FoFs"];
+/* Every metric that can be filtered on: [key, label, unit, short column label, group] */
+const FIELDS=[
+ ["r1m","Return, 1 month","%","1M","Trailing returns"],["r3m","Return, 3 months","%","3M","Trailing returns"],["r6m","Return, 6 months","%","6M","Trailing returns"],
+ ["r1y","Return, 1 year","%","1Y","Trailing returns"],["r2y","Return, 2 years (annualised)","%","2Y","Trailing returns"],["r3y","Return, 3 years (annualised)","%","3Y","Trailing returns"],
+ ["r5y","Return, 5 years (annualised)","%","5Y","Trailing returns"],["r10y","Return, 10 years (annualised)","%","10Y","Trailing returns"],
+ ["aum","Fund size (AUM)","₹ cr","AUM (₹ cr)","Size & cost"],["er","Expense ratio","%","Expense","Size & cost"],["nav","NAV","₹","NAV","Size & cost"],
+ ["sd","Standard deviation","","Std dev","Risk"],["sharpe","Sharpe ratio","","Sharpe","Risk"],["sortino","Sortino ratio","","Sortino","Risk"],
+ ["beta","Beta","","Beta","Risk"],["alpha","Alpha","","Alpha","Risk"],
+ ["pe","P/E ratio","","P/E","Equity portfolio"],["pb","P/B ratio","","P/B","Equity portfolio"],["stocks","Number of stocks","","Stocks","Equity portfolio"],
+ ["turn","Turnover ratio","%","Turnover","Equity portfolio"],["mcap","Average market cap","₹ cr","Avg mcap (₹ cr)","Equity portfolio"],
+ ["large","Large cap allocation","%","Large cap","Equity portfolio"],["mid","Mid cap allocation","%","Mid cap","Equity portfolio"],["small","Small cap allocation","%","Small cap","Equity portfolio"],
+ ["ytm","Yield to maturity","%","YTM","Debt portfolio"],["dur","Modified duration","yrs","Duration","Debt portfolio"],["mat","Average maturity","yrs","Maturity","Debt portfolio"],
+ ["nh","Number of holdings","","Holdings","Holdings"],["top10","Top 10 holdings weight","%","Top 10 %","Holdings"]
+];
+const FM={};FIELDS.forEach(([k,l,u,s,g])=>FM[k]={l,u,s,g});
+let ADV=[];/* active metric filters: {k,op,a,b} */
+const val=(f,k)=>{if(k.startsWith("y")){const i=+k.slice(1);return f.ann?f.ann[i]??null:null}return f[k]??null};
+const cell=(f,k)=>{const v=val(f,k),u=(FM[k]||{}).u;if(v==null)return '<span class="na">—</span>';
+  if(u==="%")return k.startsWith("r")||k.startsWith("y")?pct(v):v.toFixed(2)+"%";
+  if(u==="₹ cr"||k==="stocks"||k==="nh")return inr(v);if(u==="₹")return inr(v,2);return num(v)};
+const BASE=["aum","er","r1y","r3y","r5y","sharpe"];
+const cols=()=>{const extra=ADV.map(x=>x.k).filter(k=>!BASE.includes(k));return [...BASE,...new Set(extra)]};
+
+/* ---------- Category snapshot ---------- */
+const drawCats=()=>{
+  $("grp").innerHTML=GROUPS.filter(g=>F.some(f=>f.g===g)).map(g=>`<button aria-pressed="${g===grp}" data-g="${esc(g)}">${esc(g==="FoFs"?"Fund of funds":g)}</button>`).join("");
+  const by={};F.filter(f=>f.g===grp).forEach(f=>(by[f.c]=by[f.c]||[]).push(f));
+  const rows=Object.entries(by).map(([c,fs])=>({c,m:med(fs.map(f=>f[per])),n:fs.filter(f=>f[per]!=null).length})).filter(r=>r.m!=null).sort((a,b)=>b.m-a.m);
+  if(!rows.length){$("cats").innerHTML='<p class="count" style="padding:10px">Not enough history for this period yet.</p>';return}
+  const lo=Math.min(0,...rows.map(r=>r.m)),hi=Math.max(0,...rows.map(r=>r.m)),span=(hi-lo)||1,z=(0-lo)/span*100;
+  $("cats").innerHTML=rows.map(r=>{const w=Math.abs(r.m)/span*100,l=r.m<0?z-w:z;
+    return `<button class="crow" data-c="${esc(r.c)}" style="--z:${z}%"><span class="nm">${esc(r.c)}</span><span class="track"><i class="${r.m<0?"neg":""}" style="left:${l}%;width:${Math.max(w,.6)}%"></i></span><span class="n">${pct(r.m)}</span><span class="ct">${r.n} funds</span></button>`}).join("");
+};
+$("per").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;per=b.dataset.k;[...$("per").children].forEach(x=>x.setAttribute("aria-pressed",x===b));drawCats()});
+$("grp").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;grp=b.dataset.g;drawCats()});
+$("cats").addEventListener("click",e=>{const b=e.target.closest(".crow");if(!b)return;$("fg").value=grp;fillCats();$("fc").value=b.dataset.c;page=0;draw();$("screener").scrollIntoView({behavior:"smooth"})});
+
+/* ---------- Screener ---------- */
+const fillCats=()=>{const g=$("fg").value;const cs=[...new Set(F.filter(f=>!g||f.g===g).map(f=>f.c))].sort();
+  $("fc").innerHTML='<option value="">All categories</option>'+cs.map(c=>`<option>${esc(c)}</option>`).join("")};
+const passAdv=f=>ADV.every(x=>{const v=val(f,x.k);if(v==null)return false;return x.op==="ge"?v>=x.a:x.op==="le"?v<=x.a:v>=Math.min(x.a,x.b)&&v<=Math.max(x.a,x.b)});
+const filtered=()=>{const q=$("q").value.trim().toLowerCase(),g=$("fg").value,c=$("fc").value,a=+$("fa").value,e=+$("fe").value;
+  return F.filter(f=>(!g||f.g===g)&&(!c||f.c===c)&&(!a||(f.aum??0)>=a)&&(e>=99||(f.er!=null&&f.er<=e))&&(!q||f._s.includes(q))&&passAdv(f))};
+const draw=()=>{
+  const C=cols();if(!["name","c",...C].includes(sortK)){sortK="aum";sortD=-1}
+  const rows=filtered().sort((x,y)=>{const a=sortK==="name"||sortK==="c"?x[sortK]:val(x,sortK),b=sortK==="name"||sortK==="c"?y[sortK]:val(y,sortK);if(a==null&&b==null)return 0;if(a==null)return 1;if(b==null)return -1;return (typeof a==="string"?a.localeCompare(b):a-b)*sortD});
+  const pages=Math.max(1,Math.ceil(rows.length/PS));page=Math.min(page,pages-1);
+  const H=[["name","Fund"],["c","Category"],...C.map(k=>[k,(FM[k]||{}).s||k,1])];
+  $("thead").innerHTML=H.map(([k,l,n])=>`<th class="${n?"n":""}"${k===sortK?` aria-sort="${sortD<0?"descending":"ascending"}"`:""}><button data-k="${k}">${l}${k===sortK?(sortD<0?" ↓":" ↑"):""}</button></th>`).join("");
+  $("tbody").innerHTML=rows.slice(page*PS,page*PS+PS).map(f=>`<tr data-i="${f._i}" tabindex="0">
+    <td class="fund"><b>${esc(f.name)}</b><span>${esc(f.mgr||"")}</span></td><td>${esc(f.c)}</td>
+    ${C.map(k=>`<td class="n">${cell(f,k)}</td>`).join("")}</tr>`).join("")
+    ||`<tr><td colspan="${H.length}" style="text-align:center;color:var(--muted);padding:28px">No funds match these filters.</td></tr>`;
+  $("count").textContent=`${rows.length.toLocaleString("en-IN")} funds`;
+  $("pinfo").textContent=rows.length?`Showing ${page*PS+1}–${Math.min(rows.length,page*PS+PS)} of ${rows.length.toLocaleString("en-IN")}`:"";
+  $("prev").disabled=page===0;$("next").disabled=page>=pages-1;
+};
+["q","fa","fe","fc"].forEach(id=>$(id).addEventListener(id==="q"?"input":"change",()=>{page=0;draw()}));
+$("fg").addEventListener("change",()=>{fillCats();page=0;draw()});
+$("reset").addEventListener("click",()=>{ADV=[];drawChips();$("q").value="";$("fg").value="";fillCats();$("fa").value="0";$("fe").value="99";sortK="aum";sortD=-1;page=0;draw()});
+$("thead").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;if(k===sortK)sortD*=-1;else{sortK=k;sortD=(k==="name"||k==="c")?1:-1}page=0;draw()});
+$("prev").addEventListener("click",()=>{page--;draw();$("screener").scrollIntoView()});
+$("next").addEventListener("click",()=>{page++;draw();$("screener").scrollIntoView()});
+const openRow=e=>{const tr=e.target.closest("tr[data-i]");if(!tr)return;location.hash=slug(F[+tr.dataset.i].name)};
+$("tbody").addEventListener("click",openRow);
+$("tbody").addEventListener("keydown",e=>{if(e.key==="Enter")openRow(e)});
+
+/* ---------- Filter by any metric ---------- */
+const fillMetrics=()=>{const P=(D&&D.periods&&D.periods.ann)||[];
+  P.forEach((y,i)=>{FM["y"+i]={l:"Return in "+y,u:"%",s:y,g:"Calendar-year returns"}});
+  const groups={};Object.entries(FM).forEach(([k,m])=>(groups[m.g]=groups[m.g]||[]).push([k,m]));
+  $("am").innerHTML=Object.entries(groups).map(([g,list])=>`<optgroup label="${esc(g)}">${list.map(([k,m])=>`<option value="${k}">${esc(m.l)}${m.u?` (${esc(m.u)})`:""}</option>`).join("")}</optgroup>`).join("");
+  $("am").value="sortino";hint()};
+const hint=()=>{const k=$("am").value,v=F.map(f=>val(f,k)).filter(x=>x!=null).sort((a,b)=>a-b);
+  if(!v.length){$("ahint").textContent="No funds have this metric.";return}
+  const q=p=>v[Math.min(v.length-1,Math.floor(p*(v.length-1)))],f=x=>Number(x).toLocaleString("en-IN",{maximumFractionDigits:2});
+  $("ahint").textContent=`${v.length.toLocaleString("en-IN")} funds have this metric. Range ${f(v[0])} to ${f(v[v.length-1])}; median ${f(q(.5))}; top quarter starts at ${f(q(.75))}.`};
+const opTxt=x=>x.op==="ge"?`≥ ${x.a}`:x.op==="le"?`≤ ${x.a}`:`${Math.min(x.a,x.b)} to ${Math.max(x.a,x.b)}`;
+const suf=u=>({"%":"%","yrs":" yrs","₹ cr":" cr"})[u]||"";
+const drawChips=()=>{$("chips").innerHTML=ADV.map((x,i)=>`<span>${esc(FM[x.k].l)} ${esc(opTxt(x)+suf(FM[x.k].u))}<button type="button" data-i="${i}" aria-label="Remove filter">×</button></span>`).join("")};
+$("am").addEventListener("change",hint);
+$("ao").addEventListener("change",()=>{$("av2").hidden=$("ao").value!=="bt";$("av1").placeholder=$("ao").value==="bt"?"From":"Value"});
+const addAdv=()=>{const k=$("am").value,op=$("ao").value,a=parseFloat($("av1").value),b=parseFloat($("av2").value);
+  if(isNaN(a)||(op==="bt"&&isNaN(b))){$("ahint").textContent="Enter a number to filter on.";$("av1").focus();return}
+  ADV=ADV.filter(x=>x.k!==k);ADV.push({k,op,a,b});$("av1").value="";$("av2").value="";
+  sortK=k;sortD=op==="le"?1:-1;page=0;drawChips();draw()};
+$("aadd").addEventListener("click",addAdv);
+["av1","av2"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")addAdv()}));
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ADV.splice(+b.dataset.i,1);page=0;drawChips();draw()});
+
+/* ---------- Fund factsheet ---------- */
+const barList=(labels,vals)=>{const v=(vals||[]).map(x=>x??null);const ok=v.filter(x=>x!=null);if(!ok.length)return '<p class="count">No history available yet.</p>';
+  const lo=Math.min(0,...ok),hi=Math.max(0,...ok),span=(hi-lo)||1,z=(0-lo)/span*100;
+  return `<div class="bars">${labels.map((l,i)=>{const x=v[i];if(x==null)return `<div class="bar"><span class="l">${esc(l)}</span><span class="track" style="--z:${z}%"></span><span class="n na">—</span></div>`;
+    const w=Math.abs(x)/span*100;return `<div class="bar"><span class="l">${esc(l)}</span><span class="track" style="--z:${z}%"><i class="${x<0?"neg":""}" style="left:${x<0?z-w:z}%;width:${Math.max(w,.6)}%"></i></span><span class="n">${pct(x)}</span></div>`}).join("")}</div>`};
+let hist="ann",HA="";
+const holdBlock=f=>{const h=f._hd;if(!h)return "";
+  const debt=h.s.some(([k])=>/^(AAA|AA|A1\+|Sovereign|A\+|BBB)/.test(k));
+  const mx=Math.max(...h.s.filter(x=>x[0]!=="Others").map(x=>x[1]),1);
+  return `<h3>Holdings</h3>
+  <p class="count" style="margin:0 0 10px">${inr(h.n)} holdings · top 10 make up ${num(h.top10,1)}% of the fund${HA?` · as of ${esc(HA)}`:""}</p>
+  <p class="count" style="margin:0 0 6px">${debt?"By rating / sector":"By sector"}</p>
+  <div class="hs">${h.s.map(([k,w])=>`<div${k==="Others"?' class="oth"':""}><span class="l">${esc(k)}</span><span class="track"><i style="width:${Math.min(100,Math.max(w/mx*100,.6))}%"></i></span><span class="n">${num(w,1)}%</span></div>`).join("")}</div>
+  <div class="tw" style="margin-top:14px"><table class="ht"><thead><tr><th>Top holdings</th><th>${debt?"Rating / sector":"Sector"}</th><th class="n">Weight</th></tr></thead>
+  <tbody>${h.t.map(([n,s,w])=>`<tr><td>${esc(n)}</td><td>${esc(s)}</td><td class="n">${num(w,2)}%</td></tr>`).join("")}</tbody></table></div>`};
+const openFund=f=>{
+  const eq=f.stocks!=null&&f.stocks>0&&(f.large!=null||f.pe!=null),debt=f.ytm!=null||f.dur!=null;
+  const P=D.periods;
+  const histBlock=()=>barList(P[hist],f[hist]);
+  $("panel").innerHTML=`
+  <div class="ph"><div><h2 id="pt">${esc(f.name)}</h2></div><button class="x" id="px" aria-label="Close">×</button></div>
+  <div class="tags"><span>${esc(f.g==="FoFs"?"Fund of funds":f.g)}</span><span>${esc(f.c)}</span>${f.type?`<span>${esc(f.type)}</span>`:""}</div>
+  <div class="kv"><div><b>${f.nav==null?"—":"₹"+inr(f.nav,2)}</b><span>NAV</span></div><div><b>${f.aum==null?"—":"₹"+inr(f.aum)+" cr"}</b><span>Fund size (AUM)</span></div><div><b>${f.er==null?"—":f.er.toFixed(2)+"%"}</b><span>Expense ratio</span></div><div><b>${f.hi52==null?"—":"₹"+inr(f.lo52,2)+"–"+inr(f.hi52,2)}</b><span>52-week NAV range</span></div></div>
+  <h3>Trailing returns</h3>
+  <div class="rt">${[["1 month","r1m"],["3 months","r3m"],["6 months","r6m"],["1 year","r1y"],["2 years","r2y"],["3 years","r3y"],["5 years","r5y"],["10 years","r10y"]].map(([l,k])=>`<div><span>${l}</span><b>${pct(f[k])}</b></div>`).join("")}</div>
+  <h3>Returns history</h3>
+  <div class="tabs seg" id="ht" role="group" aria-label="History period"><button data-h="ann" aria-pressed="${hist==="ann"}">Calendar year</button><button data-h="qtr" aria-pressed="${hist==="qtr"}">Quarterly</button><button data-h="mon" aria-pressed="${hist==="mon"}">Monthly</button></div>
+  <div id="hb">${histBlock()}</div>
+  ${eq?`<h3>Portfolio</h3>
+  <div class="rt"><div><span>P/E ratio</span><b>${num(f.pe)}</b></div><div><span>P/B ratio</span><b>${num(f.pb)}</b></div><div><span>No. of stocks</span><b>${num(f.stocks,0)}</b></div><div><span>Turnover</span><b>${f.turn==null?"—":num(f.turn,0)+"%"}</b></div></div>
+  ${f.large!=null||f.mid!=null||f.small!=null?`<p class="count" style="margin:14px 0 0">Market-cap split</p><div class="split"><i style="width:${f.large||0}%"></i><i style="width:${f.mid||0}%"></i><i style="width:${f.small||0}%"></i></div>
+  <div class="legend"><span><i style="background:var(--blue)"></i>Large cap ${num(f.large,1)}%</span><span><i style="background:var(--sky)"></i>Mid cap ${num(f.mid,1)}%</span><span><i style="background:#a9cdf8"></i>Small cap ${num(f.small,1)}%</span></div>`:""}
+  <dl class="facts" style="margin-top:12px">${f.mcap!=null?`<dt>Avg. market cap</dt><dd>₹${inr(f.mcap)} cr</dd>`:""}${f.sector?`<dt>Largest sector</dt><dd>${esc(f.sector)}</dd>`:""}</dl>`:""}
+  ${debt?`<h3>Debt portfolio</h3><div class="rt" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><span>Yield to maturity</span><b>${f.ytm==null?"—":num(f.ytm)+"%"}</b></div><div><span>Modified duration</span><b>${f.dur==null?"—":num(f.dur)+" yrs"}</b></div><div><span>Avg. maturity</span><b>${f.mat==null?"—":num(f.mat)+" yrs"}</b></div></div>`:""}
+  ${holdBlock(f)}
+  ${[f.sd,f.sharpe,f.sortino,f.beta,f.alpha].some(x=>x!=null)?`<h3>Risk</h3><div class="rt"><div><span>Std. deviation</span><b>${num(f.sd)}</b></div><div><span>Sharpe ratio</span><b>${num(f.sharpe)}</b></div><div><span>Sortino ratio</span><b>${num(f.sortino)}</b></div><div><span>Beta</span><b>${num(f.beta)}</b></div></div><p class="count" style="margin-top:8px">Alpha: ${num(f.alpha)}</p>`:""}
+  <h3>Fund details</h3>
+  <dl class="facts">${f.mgr?`<dt>Fund manager</dt><dd>${esc(f.mgr)}</dd>`:""}${f.since?`<dt>Launched</dt><dd>${esc(f.since)}</dd>`:""}${f.bench?`<dt>Benchmark</dt><dd>${esc(f.bench)}</dd>`:""}${f.exit?`<dt>Exit load</dt><dd>${esc(f.exit)}</dd>`:""}</dl>
+  <p class="note">Regular plan, growth option. Returns over 1 year are annualised. Past performance does not guarantee future returns. For information only, not a recommendation.</p>`;
+  $("ov").classList.add("on");$("ov").setAttribute("aria-hidden","false");document.body.style.overflow="hidden";$("px").focus();
+  $("px").onclick=closeFund;
+  $("ht").onclick=e=>{const b=e.target.closest("button");if(!b)return;hist=b.dataset.h;[...$("ht").children].forEach(x=>x.setAttribute("aria-pressed",x===b));$("hb").innerHTML=histBlock()};
+};
+const closeFund=()=>{if(location.hash.startsWith("#f-"))history.replaceState(null,"",location.pathname+location.search);$("ov").classList.remove("on");$("ov").setAttribute("aria-hidden","true");document.body.style.overflow=""};
+$("ov").addEventListener("click",e=>{if(e.target===$("ov"))closeFund()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("ov").classList.contains("on"))closeFund()});
+const route=()=>{const h=location.hash.slice(1);if(!h.startsWith("f-")){if($("ov").classList.contains("on"))closeFund();return}const f=F.find(x=>x._h===h);if(f)openFund(f)};
+addEventListener("hashchange",route);
+
+/* ---------- Load ---------- */
+const HOLD=fetch("holdings.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null);
+fetch("funds.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(async d=>{
+  const hj=await HOLD,HM=(hj&&hj.funds)||{};HA=(hj&&hj.asOf)||"";
+  D=d;F=(d.funds||[]).map((f,i)=>{const h=HM[f.name];if(h){f._hd=h;f.nh=h.n;f.top10=h.top10}return Object.assign(f,{_i:i,_h:slug(f.name),_s:[f.name,f.mgr,f.c].join(" ").toLowerCase()})});
+  if(HA)$("src").innerHTML+=` Holdings from AMC monthly portfolio disclosures, as of ${esc(HA)}.`;
+  $("asof").textContent=d.asOf||"—";
+  const aum=F.reduce((s,f)=>s+(f.aum||0),0),cats=new Set(F.map(f=>f.g+f.c)).size;
+  $("stats").innerHTML=`<div class="stat"><b>${F.length.toLocaleString("en-IN")}</b><span>Funds tracked</span></div><div class="stat"><b>${cats}</b><span>Categories</span></div><div class="stat"><b>₹${(aum/1e5).toFixed(1)} lakh cr</b><span>Combined fund size</span></div><div class="stat"><b>${esc(d.asOf||"—")}</b><span>Data as of</span></div>`;
+  $("fg").innerHTML='<option value="">All assets</option>'+GROUPS.filter(g=>F.some(f=>f.g===g)).map(g=>`<option value="${esc(g)}">${esc(g==="FoFs"?"Fund of funds":g)}</option>`).join("");
+  fillMetrics();fillCats();drawCats();draw();route();
+}).catch(()=>{$("count").textContent="Couldn’t load the fund data. Check that funds.json is in the mutual-funds folder.";$("stats").innerHTML=""});
+}
+</script>
+</body>
+</html>

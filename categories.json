@@ -1,0 +1,68 @@
+[
+  {
+    "slug": "mutual-funds",
+    "name": "Mutual Funds",
+    "summary": "Compare funds by returns, risk, costs and portfolio, and see what is moving across categories.",
+    "inside": [
+      "Fund screener",
+      "Category analysis",
+      "News"
+    ],
+    "status": "live"
+  },
+  {
+    "slug": "fixed-deposits",
+    "name": "Fixed Deposits",
+    "summary": "Interest rates across banks and small finance banks, side by side, with what changes after every RBI move.",
+    "inside": [
+      "Rate tracker",
+      "Bank comparison",
+      "News"
+    ],
+    "status": "soon"
+  },
+  {
+    "slug": "gold",
+    "name": "Gold",
+    "summary": "Gold in rupees, ETFs, funds and sovereign options, and the forces that actually move Indian gold prices.",
+    "inside": [
+      "Price trends",
+      "ETF & fund tracker",
+      "Analysis"
+    ],
+    "status": "soon"
+  },
+  {
+    "slug": "loans",
+    "name": "Loans",
+    "summary": "Home, car and personal loan rates compared, with what every repo rate change means for your EMI.",
+    "inside": [
+      "Rate comparison",
+      "EMI impact",
+      "News"
+    ],
+    "status": "soon"
+  },
+  {
+    "slug": "tax",
+    "name": "Tax",
+    "summary": "Income tax slabs, capital gains rules and deductions explained, with every budget change broken down.",
+    "inside": [
+      "Slab guide",
+      "Capital gains",
+      "Budget updates"
+    ],
+    "status": "soon"
+  },
+  {
+    "slug": "calculators",
+    "name": "Calculators",
+    "summary": "SIP, EMI, FD, retirement and goal calculators that show the maths, not just the answer.",
+    "inside": [
+      "SIP & lumpsum",
+      "EMI",
+      "FD & retirement"
+    ],
+    "status": "soon"
+  }
+]

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpha Avenue · Open-source personal finance platform</title>
+<meta name="claude:search" content="Alpha Avenue is an open-source personal finance project for Indian retail investors, hosted on GitHub Pages. Visitors pick a product section, such as the mutual fund screener, to compare the numbers. It looks like a clean blue-and-white open-source project page with a centred headline and a grid of product cards.">
+<meta name="description" content="Alpha Avenue: an open-source personal finance platform for Indian retail investors. Mutual fund screener and more, built on public data. Educational only, not investment advice.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, trustworthy personal-finance desk.
+   IDEA: a directory of money products, each a door into its own section (screener, analysis, news).
+   PICTURE: the product cards themselves, under a large centred headline.
+   COLOUR+TYPE: royal blue + sky blue on plain white. Outfit headings, Hanken Grotesk text.
+   LAYOUT: header (project name), centred headline, product grid, disclaimer footer. */
+/* ===== COLOURS ===== */
+:root{--blue:#0631a8;--sky:#4da2f8;--bg:#fff;--ink:#0f1e3d;--muted:#53627d;--line:#e1e9f6;--soft:#f3f7ff;--link:#0631a8}
+:root,:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+a{color:var(--link)}.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}.band{padding:clamp(36px,5vw,80px) 0}
+:focus-visible{outline:3px solid var(--sky);outline-offset:3px}html{scroll-padding-top:84px}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--blue);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.mast{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px}
+.name{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:700 20px Outfit,sans-serif;letter-spacing:-.01em}
+.name .tag{font:500 12px "Hanken Grotesk",sans-serif;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.top nav{display:flex;gap:20px;align-items:center}.top nav a{font-size:15px;font-weight:600;text-decoration:none;color:var(--blue);padding:10px 0}
+@media(max-width:480px){.name .tag{display:none}.top nav{gap:14px}}
+</style>
+<header class="mast"><div class="wrap">
+  <div class="top">
+    <a class="name" href="#">Alpha Avenue <span class="tag">open source</span></a>
+  </div>
+</div></header>
+
+<style>
+.hero{max-width:860px;margin:0 auto;text-align:center}
+.hero h1{font-size:clamp(32px,4.4vw,54px);letter-spacing:-.02em;color:var(--ink)}
+.hero h1 span{color:var(--blue)}
+.eyebrow{display:inline-block;font-size:14px;font-weight:600;color:var(--blue);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:6px 14px;margin-bottom:22px}
+.lede{color:var(--muted);font-size:clamp(17px,1.6vw,20px);margin:22px auto 0;max-width:52ch}
+</style>
+<section class="band" style="padding-block:clamp(48px,7vw,104px)"><div class="wrap hero">
+  <h1>An open-source personal finance platform for Indian retail investors</h1>
+</div></section>
+
+<style>
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.head h2{font-size:clamp(28px,3.2vw,40px)}.head p{margin:8px 0 0;color:var(--muted);max-width:56ch}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{display:flex;flex-direction:column;gap:12px;padding:24px;border:1px solid var(--line);border-radius:20px;background:#fff;text-decoration:none;color:var(--ink);transition:border-color .2s,box-shadow .2s,transform .2s}
+a.card:hover{border-color:var(--sky);box-shadow:0 16px 40px -24px rgba(6,49,168,.45);transform:translateY(-2px)}
+.card .ic{width:48px;height:48px;border-radius:14px;background:var(--soft);display:grid;place-items:center;color:var(--blue)}.card .ic svg{width:26px;height:26px}
+.card .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card h3{font-size:22px}.card p{margin:0;color:var(--muted);font-size:16px}
+.inside{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.inside span{font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:3px 9px}
+.go{font-weight:600;color:var(--blue);font-size:15px}
+.chip.live{background:#e6f6ee;color:#11734a}
+@media(max-width:960px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="products" style="background:var(--soft)"><div class="wrap">
+  <div class="head"><h2>Explore by product</h2></div>
+  <div class="grid" id="grid"><p style="color:var(--muted)">Loading…</p></div>
+</div></section>
+
+
+<style>
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--muted);background:#fff}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:28px;padding:40px 0 20px}
+.fname{margin:0 0 10px;font:700 18px Outfit,sans-serif;color:var(--ink)}.fgrid h4{margin:0 0 10px;color:var(--ink);font-size:14px}
+.fgrid ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.fgrid a{color:var(--muted);text-decoration:none}.fgrid a:hover{color:var(--blue)}
+.legal{padding:28px 0 40px;display:grid;gap:10px}.legal strong{color:var(--ink)}
+@media(max-width:700px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer><div class="wrap">
+  <div class="legal">
+    <p><strong>Disclaimer.</strong> This is an open-source educational project. Nothing on this site is investment advice or a recommendation to buy, sell or hold any security or financial product. The project is not registered with SEBI as an investment adviser or research analyst, and is not a mutual fund distributor. Please consult a registered professional before making any financial decision.</p>
+    <p>© <span id="yr"></span> Alpha Avenue · Released under the MIT License.</p>
+  </div>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("yr").textContent=new Date().getFullYear();
+
+/* Icons for each product section (keyed by slug). A section with no icon here gets the default. */
+const I={
+ "mutual-funds":'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
+ "fixed-deposits":'<rect x="3" y="9" width="18" height="11" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M2 9l10-6 10 6M7 13v4M12 13v4M17 13v4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
+ "gold":'<path d="M3 19h18l-3-6H6zM8 13l2-5h4l2 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>',
+ "loans":'<path d="M3 11l9-7 9 7v9H3z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M10 20v-5h4v5" stroke="currentColor" stroke-width="2" fill="none"/>',
+ "tax":'<path d="M6 3h9l4 4v14H6z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M9 16l6-6M9.5 10.5h0M14.5 15.5h0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+ "calculators":'<rect x="5" y="2" width="14" height="20" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8 6h8M8.5 11h0M12 11h0M15.5 11h0M8.5 15h0M12 15h0M15.5 15h0M8.5 19h0M12 19h0M15.5 19h0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+ "default":'<circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2" fill="none"/>'
+};
+const icon=s=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[s]||I.default}</svg>`;
+const href=c=>c.status==="live"?`${c.slug}/index.html`:null;
+
+fetch("categories.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(cats=>{
+  cats=Array.isArray(cats)?cats:[];
+  $("grid").innerHTML=cats.map(c=>{const h=href(c),tag=h?"a":"div";
+    return `<${tag} class="card"${h?` href="${esc(h)}"`:""}>
+      <div class="row"><span class="ic">${icon(c.slug)}</span>${h?'<span class="chip live">Live</span>':'<span class="chip">Coming soon</span>'}</div>
+      <h3>${esc(c.name)}</h3><p>${esc(c.summary)}</p>
+      <div class="inside">${(c.inside||[]).map(x=>`<span>${esc(x)}</span>`).join("")}</div>
+      ${h?'<span class="go">Open section →</span>':""}
+    </${tag}>`}).join("");
+  }).catch(()=>{$("grid").innerHTML="<p>Couldn’t load the product list. If you just edited categories.json, check for a missing comma or quote mark.</p>"});
+
+}
+</script>
+</body>
+</html>
